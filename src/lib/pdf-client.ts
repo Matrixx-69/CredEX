@@ -41,7 +41,7 @@ export async function extractTransactionsFromPdf(
 
     for (const item of content.items) {
       if (!("str" in item) || !item.str.trim()) continue;
-      const y = Math.round(item.transform[5] / 4) * 4;
+      const y = Math.round(item.transform[5] / 6) * 6;
       const x = item.transform[4];
       const bucket = rows.get(y) || [];
       bucket.push({ x, text: item.str });

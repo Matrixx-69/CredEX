@@ -36,10 +36,11 @@ describe("CREDEX NTC Scoring Engine", () => {
     expect(report.red_flags.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("parses Indian bank PDF text lines with value dates, 3-column Debit/Credit/Balance, and DD MMM YYYY", () => {
+  it("parses Indian bank PDF text lines with wrapped rows, DD-MMM-YYYY, ref numbers, and 3-column amounts", () => {
     const lines = [
-      "02/11/2026 UPI/CR/PAPA ALLOWANCE 02/11/2026 0.00 12,000.00 14,500.00",
-      "04 Nov 2026 UPI/DR/PG RENT HOSTEL 5,500.00 9,000.00",
+      "02/11/2026 UPI/CR/PAPA ALLOWANCE 000043129812 02/11/2026 0.00 12,000.00 14,500.00",
+      "04-Nov-2026 UPI/DR/PG RENT",
+      "HOSTEL ROOM 204 5,500.00 9,000.00",
       "06-11-2026 UPI/DR/JIO PREPAID 299.00 DR 8,701.00",
     ];
     const txns = parsePdfLines(lines);

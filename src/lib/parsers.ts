@@ -230,48 +230,59 @@ export function parseAaJsonStatement(payload: unknown): NormalizedTransaction[] 
 
 /**
  * Parses text lines extracted from a digital Indian bank statement PDF.
- * Supports DD/MM/YYYY, DD-MM-YYYY, DD MMM YYYY, optional second value-date,
- * and 1–3 trailing numeric columns (Amount + Balance, or Debit + Credit + Balance).
+ * Merges multi-line wrapped rows, supports DD/MM/YYYY, DD-MM-YYYY, DD-MMM-YYYY,
+ * DD MMM YYYY, YYYY-MM-DD, optional value-dates, ref numbers, and 1–3 decimal amount columns.
  */
 export function parsePdfLines(lines: string[]): NormalizedTransaction[] {
-  const rawRows: RawTransactionInput[] = [];
   const datePrefixRe =
-    /^(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{1,2}\s+[A-Za-z]{3}\s+\d{2,4})\s+(.+)$/;
-  const trailingNumsRe =
-    /^(.*?)\s+((?:(?:₹|INR)?\s*[\d,]+(?:\.\d{1,2})?\s*(?:CR|DR)?\s*){1,3})$/i;
-  const numTokenRe = /([\d,]+(?:\.\d{1,2})?)\s*(CR|DR)?/gi;
+    /^(\d{4}-\d{2}-\d{2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{1,2}[\s\-][A-Za-z]{3}[\s\-]\d{2,4})\b\s*(.*)$/;
 
-  for (const rawLine of lines) {
-    const line = rawLine.replace(/\s+/g, " ").trim();
-    const dateMatch = line.match(datePrefixRe);
+  // Step 1: Merge continuation lines onto their preceding date-prefixed row
+  const mergedRows: string[] = [];
+  for (const raw of lines) {
+    const clean = raw.replace(/\s+/g, " ").trim();
+    if (!clean) continue;
+    if (datePrefixRe.test(clean)) {
+      mergedRows.push(clean);
+    } else if (mergedRows.length > 0) {
+      // Avoid merging page footers / summary headers into the last row
+      if (!/^(page\s+\d+|opening\s+balance|closing\s+balance|statement\s+of)/i.test(clean)) {
+        mergedRows[mergedRows.length - 1] += " " + clean;
+      }
+    }
+  }
+
+  const rawRows: RawTransactionInput[] = [];
+  const decimalAmtRe = /(?:₹|INR)?\s*([\d,]+\.\d{2})\s*(CR|DR)?/gi;
+
+  for (const row of mergedRows) {
+    const dateMatch = row.match(datePrefixRe);
     if (!dateMatch) continue;
 
     const [, date, rest] = dateMatch;
-    const bodyMatch = rest.match(trailingNumsRe);
-    if (!bodyMatch) continue;
+    const matches = Array.from(rest.matchAll(decimalAmtRe));
+    if (matches.length === 0) continue;
 
-    let desc = bodyMatch[1]
-      // Strip optional second value-date (e.g. HDFC/SBI Value Dt)
+    // Description is everything before the first decimal amount
+    const firstAmtIdx = matches[0].index ?? rest.length;
+    const desc = rest
+      .slice(0, firstAmtIdx)
       .replace(/\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b/g, "")
+      .replace(/\b\d{1,2}[\s\-][A-Za-z]{3}[\s\-]\d{2,4}\b/g, "")
       .replace(/\s+/g, " ")
       .trim();
     if (!desc) continue;
 
-    const tokens: { value: number; tag?: string }[] = [];
-    for (const m of bodyMatch[2].matchAll(numTokenRe)) {
-      const val = parseAmount(m[1]);
-      if (Number.isFinite(val)) {
-        tokens.push({ value: val, tag: m[2]?.toUpperCase() });
-      }
-    }
-    if (tokens.length === 0) continue;
+    const tokens = matches.map((m) => ({
+      value: parseAmount(m[1]),
+      tag: m[2]?.toUpperCase(),
+    }));
 
     let amount = 0;
     let balance: number | undefined;
     let type: TransactionType | undefined;
 
     if (tokens.length >= 3) {
-      // [Debit, Credit, Balance] or [Amount, Unused, Balance]
       const dr = tokens[tokens.length - 3].value;
       const cr = tokens[tokens.length - 2].value;
       balance = tokens[tokens.length - 1].value;
