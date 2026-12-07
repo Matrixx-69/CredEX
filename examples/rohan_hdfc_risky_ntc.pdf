@@ -1,0 +1,62 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1252 >>
+stream
+BT
+/F1 13 Tf
+40 760 Td
+(HDFC BANK - STATEMENT \(NTC HIGH RISK\)) Tj
+/F1 9.5 Tf
+0 -22 Td
+(Account: XXXX8812 | Period: Sep 2026 - Oct 2026) Tj
+0 -15 Td
+(Date          Narration                                 Debit      Credit     Balance) Tj
+0 -15 Td
+(03-Sep-2026   IMPS/CR/FAMILY ALLOWANCE                   0.00   12,000.00   12,350.00) Tj
+0 -15 Td
+(05-Sep-2026   UPI/DR/DREAM11 FANTASY                 4,500.00        0.00    7,850.00) Tj
+0 -15 Td
+(07-Sep-2026   UPI/DR/SNAPMINT EMI                    3,200.00        0.00    4,650.00) Tj
+0 -15 Td
+(12-Sep-2026   UPI/DR/FLIPKART SHOPPING               4,300.00        0.00      350.00) Tj
+0 -15 Td
+(15-Sep-2026   NACH RETURN PENALTY CHARGE               295.00        0.00       55.00) Tj
+0 -15 Td
+(03-Oct-2026   IMPS/CR/FAMILY ALLOWANCE                   0.00   12,000.00   12,055.00) Tj
+0 -15 Td
+(07-Oct-2026   UPI/DR/SNAPMINT EMI                    3,200.00        0.00    8,855.00) Tj
+0 -15 Td
+(10-Oct-2026   UPI/DR/WINZO GAMING                    5,000.00        0.00    3,855.00) Tj
+0 -15 Td
+(18-Oct-2026   ATM/CASH WITHDRAWAL                    3,600.00        0.00      255.00) Tj
+0 -15 Td
+(28-Oct-2026   MIN BAL PENALTY AMB CHARGE               255.00        0.00        0.00) Tj
+0 -15 Td
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001545 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1613
+%%EOF

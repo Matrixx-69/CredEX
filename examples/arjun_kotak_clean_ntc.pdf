@@ -1,0 +1,74 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1858 >>
+stream
+BT
+/F1 13 Tf
+40 760 Td
+(KOTAK MAHINDRA BANK - STATEMENT \(NTC CLEAN\)) Tj
+/F1 9.5 Tf
+0 -22 Td
+(Account: XXXX4410 | Period: Sep 2026 - Nov 2026) Tj
+0 -15 Td
+(Date         Narration                                  Debit      Credit     Balance) Tj
+0 -15 Td
+(02/09/2026   UPI/CR/PAPA ALLOWANCE                       0.00   10,000.00   12,400.00) Tj
+0 -15 Td
+(04/09/2026   UPI/DR/PG RENT HOSTEL                   6,500.00        0.00    5,900.00) Tj
+0 -15 Td
+(06/09/2026   UPI/DR/JIO PREPAID RECHARGE               299.00        0.00    5,601.00) Tj
+0 -15 Td
+(10/09/2026   UPI/CR/UPWORK FREELANCE PAYOUT              0.00    8,500.00   14,101.00) Tj
+0 -15 Td
+(12/09/2026   UPI/DR/GROWW SIP MUTUAL FUND            1,500.00        0.00   12,601.00) Tj
+0 -15 Td
+(18/09/2026   UPI/CR/AMAZON REFUND REVERSAL               0.00      650.00   13,251.00) Tj
+0 -15 Td
+(26/09/2026   UPI/DR/ACT FIBERNET BROADBAND             799.00        0.00   12,452.00) Tj
+0 -15 Td
+(02/10/2026   UPI/CR/PAPA ALLOWANCE                       0.00   10,000.00   22,452.00) Tj
+0 -15 Td
+(04/10/2026   UPI/DR/PG RENT HOSTEL                   6,500.00        0.00   15,952.00) Tj
+0 -15 Td
+(11/10/2026   UPI/CR/FIVERR GIG PAYOUT                    0.00    9,200.00   25,152.00) Tj
+0 -15 Td
+(13/10/2026   UPI/DR/GROWW SIP MUTUAL FUND            1,500.00        0.00   23,652.00) Tj
+0 -15 Td
+(26/10/2026   UPI/DR/ACT FIBERNET BROADBAND             799.00        0.00   22,853.00) Tj
+0 -15 Td
+(02/11/2026   UPI/CR/PAPA ALLOWANCE                       0.00   10,000.00   32,853.00) Tj
+0 -15 Td
+(04/11/2026   UPI/DR/PG RENT HOSTEL                   6,500.00        0.00   26,353.00) Tj
+0 -15 Td
+(12/11/2026   UPI/CR/UPWORK FREELANCE PAYOUT              0.00    7,800.00   34,153.00) Tj
+0 -15 Td
+(14/11/2026   UPI/DR/GROWW SIP MUTUAL FUND            1,500.00        0.00   32,653.00) Tj
+0 -15 Td
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000002151 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2219
+%%EOF
