@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAaJsonStatement, parseCsvStatement } from "./parsers";
+import { parseAaJsonStatement, parseCsvStatement, parsePdfLines } from "./parsers";
 import { SAMPLE_PROFILES } from "./samples";
 import { scoreNtcStatement } from "./scoring";
 
@@ -34,5 +34,21 @@ describe("CREDEX NTC Scoring Engine", () => {
     expect(report.decision_hint).toBe("DECLINE");
     expect(report.max_safe_emi).toBe(0);
     expect(report.red_flags.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("parses Indian bank PDF text lines with value dates, 3-column Debit/Credit/Balance, and DD MMM YYYY", () => {
+    const lines = [
+      "02/11/2026 UPI/CR/PAPA ALLOWANCE 02/11/2026 0.00 12,000.00 14,500.00",
+      "04 Nov 2026 UPI/DR/PG RENT HOSTEL 5,500.00 9,000.00",
+      "06-11-2026 UPI/DR/JIO PREPAID 299.00 DR 8,701.00",
+    ];
+    const txns = parsePdfLines(lines);
+    expect(txns.length).toBe(3);
+    expect(txns[0].type).toBe("CR");
+    expect(txns[0].amount).toBe(12000);
+    expect(txns[1].type).toBe("DR");
+    expect(txns[1].amount).toBe(5500);
+    expect(txns[2].type).toBe("DR");
+    expect(txns[2].amount).toBe(299);
   });
 });

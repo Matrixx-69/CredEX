@@ -12,6 +12,7 @@ interface DashboardProps {
   filename: string;
   formatLabel: string;
   apiKey: string;
+  showApiTab?: boolean;
   onReset: () => void;
 }
 
@@ -38,6 +39,7 @@ export function Dashboard({
   filename,
   formatLabel,
   apiKey,
+  showApiTab = false,
   onReset,
 }: DashboardProps) {
   const [activeTab, setActiveTab] = useState<TabId>("score");
@@ -151,7 +153,7 @@ export function Dashboard({
             ["signals", `Signals (${report.signals.length})`],
             ["breakdown", "Breakdown"],
             ["transactions", `Transactions (${txns.length})`],
-            ["api", "API & cURL"],
+            ...(showApiTab ? ([["api", "API & cURL"]] as [TabId, string][]) : []),
           ] as [TabId, string][]
         ).map(([id, label]) => (
           <button

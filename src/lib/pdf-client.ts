@@ -12,10 +12,26 @@ export async function extractTransactionsFromPdf(
   file: File
 ): Promise<NormalizedTransaction[]> {
   const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.mjs`;
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+    "pdfjs-dist/build/pdf.worker.min.mjs",
+    import.meta.url
+  ).toString();
 
   const arrayBuffer = await file.arrayBuffer();
-  const doc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+
+  let doc;
+  try {
+    doc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/password/i.test(msg)) {
+      throw new Error(
+        "This PDF is password-protected. Please unlock it first or upload CSV / Account Aggregator JSON."
+      );
+    }
+    throw new Error(`Could not open PDF (${msg}). Try CSV or AA JSON.`);
+  }
+
   const allLines: string[] = [];
 
   for (let p = 1; p <= doc.numPages; p++) {
@@ -25,7 +41,7 @@ export async function extractTransactionsFromPdf(
 
     for (const item of content.items) {
       if (!("str" in item) || !item.str.trim()) continue;
-      const y = Math.round(item.transform[5] / 3) * 3;
+      const y = Math.round(item.transform[5] / 4) * 4;
       const x = item.transform[4];
       const bucket = rows.get(y) || [];
       bucket.push({ x, text: item.str });

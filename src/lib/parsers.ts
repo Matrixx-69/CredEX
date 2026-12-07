@@ -230,30 +230,84 @@ export function parseAaJsonStatement(payload: unknown): NormalizedTransaction[] 
 
 /**
  * Parses text lines extracted from a digital Indian bank statement PDF.
- * Matches lines starting with DD/MM/YYYY or DD-MM-YYYY followed by narration and trailing amounts.
+ * Supports DD/MM/YYYY, DD-MM-YYYY, DD MMM YYYY, optional second value-date,
+ * and 1–3 trailing numeric columns (Amount + Balance, or Debit + Credit + Balance).
  */
 export function parsePdfLines(lines: string[]): NormalizedTransaction[] {
   const rawRows: RawTransactionInput[] = [];
-  const lineRegex =
-    /^(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\s+(.+?)\s+([\d,]+\.\d{2})(?:\s+([\d,]+\.\d{2}))?$/;
+  const datePrefixRe =
+    /^(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{1,2}\s+[A-Za-z]{3}\s+\d{2,4})\s+(.+)$/;
+  const trailingNumsRe =
+    /^(.*?)\s+((?:(?:₹|INR)?\s*[\d,]+(?:\.\d{1,2})?\s*(?:CR|DR)?\s*){1,3})$/i;
+  const numTokenRe = /([\d,]+(?:\.\d{1,2})?)\s*(CR|DR)?/gi;
 
   for (const rawLine of lines) {
     const line = rawLine.replace(/\s+/g, " ").trim();
-    const match = line.match(lineRegex);
-    if (!match) continue;
+    const dateMatch = line.match(datePrefixRe);
+    if (!dateMatch) continue;
 
-    const [, date, desc, amtStr, balStr] = match;
-    const amount = parseAmount(amtStr);
-    const balance = balStr ? parseAmount(balStr) : undefined;
-    const isCredit = /\b(cr|credit|salary|stipend|refund|deposit|neft\s*cr|imps\s*cr)\b/i.test(
-      desc
-    );
+    const [, date, rest] = dateMatch;
+    const bodyMatch = rest.match(trailingNumsRe);
+    if (!bodyMatch) continue;
+
+    let desc = bodyMatch[1]
+      // Strip optional second value-date (e.g. HDFC/SBI Value Dt)
+      .replace(/\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!desc) continue;
+
+    const tokens: { value: number; tag?: string }[] = [];
+    for (const m of bodyMatch[2].matchAll(numTokenRe)) {
+      const val = parseAmount(m[1]);
+      if (Number.isFinite(val)) {
+        tokens.push({ value: val, tag: m[2]?.toUpperCase() });
+      }
+    }
+    if (tokens.length === 0) continue;
+
+    let amount = 0;
+    let balance: number | undefined;
+    let type: TransactionType | undefined;
+
+    if (tokens.length >= 3) {
+      // [Debit, Credit, Balance] or [Amount, Unused, Balance]
+      const dr = tokens[tokens.length - 3].value;
+      const cr = tokens[tokens.length - 2].value;
+      balance = tokens[tokens.length - 1].value;
+      if (cr > 0 && dr === 0) {
+        type = "CR";
+        amount = cr;
+      } else if (dr > 0 && cr === 0) {
+        type = "DR";
+        amount = dr;
+      } else {
+        amount = cr > 0 ? cr : dr;
+      }
+    } else if (tokens.length === 2) {
+      amount = tokens[0].value;
+      balance = tokens[1].value;
+      if (tokens[0].tag === "CR") type = "CR";
+      else if (tokens[0].tag === "DR") type = "DR";
+    } else {
+      amount = tokens[0].value;
+      if (tokens[0].tag === "CR") type = "CR";
+      else if (tokens[0].tag === "DR") type = "DR";
+    }
+
+    if (!type) {
+      const isCredit =
+        /\b(cr|credit|salary|stipend|refund|deposit|allowance|payout|neft\s*cr|imps\s*cr|upi\/cr)\b/i.test(
+          desc
+        );
+      type = isCredit ? "CR" : "DR";
+    }
 
     if (amount > 0) {
       rawRows.push({
         date,
         description: desc,
-        type: isCredit ? "CR" : "DR",
+        type,
         amount,
         balance,
       });
@@ -262,7 +316,7 @@ export function parsePdfLines(lines: string[]): NormalizedTransaction[] {
 
   if (rawRows.length === 0) {
     throw new Error(
-      "Could not extract tabular transactions from this PDF. Try CSV or Account Aggregator JSON."
+      "Could not extract tabular transactions from this PDF (scanned/image PDFs are not supported yet). Try CSV or Account Aggregator JSON."
     );
   }
 

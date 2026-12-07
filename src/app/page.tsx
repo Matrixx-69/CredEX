@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FileUp, KeyRound, ShieldCheck, Zap } from "lucide-react";
+import { Code2, FileUp, KeyRound, ShieldCheck, Zap } from "lucide-react";
 import { Dashboard } from "@/components/Dashboard";
 import { extractTransactionsFromPdf } from "@/lib/pdf-client";
 import { SAMPLE_PROFILES, type SampleProfile } from "@/lib/samples";
@@ -10,6 +10,7 @@ import type { UnderwriteResponse } from "@/lib/types";
 export default function HomePage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [engineOnline, setEngineOnline] = useState<boolean | null>(null);
+  const [devMode, setDevMode] = useState(false);
   const [apiKey, setApiKey] = useState("cx_sandbox_ntc_2026");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -113,17 +114,29 @@ export default function HomePage() {
             <span className="brand-name font-display">CREDEX</span>
             <span className="brand-tag font-mono">NTC UNDERWRITING API</span>
           </div>
-          <div
-            className={`status-pill font-mono ${
-              engineOnline === false ? "offline" : ""
-            }`}
-          >
-            <span className="status-dot" />
-            {engineOnline === null
-              ? "CHECKING ENGINE..."
-              : engineOnline
-                ? "ENGINE ONLINE · ZERO AI API"
-                : "ENGINE OFFLINE"}
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button
+              type="button"
+              className={`tab-btn font-mono ${devMode ? "active" : ""}`}
+              style={{ padding: "5px 10px", fontSize: 11, display: "inline-flex", alignItems: "center", gap: 5 }}
+              onClick={() => setDevMode((v) => !v)}
+              title="Toggle API Key & cURL Developer View"
+            >
+              <Code2 size={13} />
+              {devMode ? "DEV MODE: ON" : "DEV MODE"}
+            </button>
+            <div
+              className={`status-pill font-mono ${
+                engineOnline === false ? "offline" : ""
+              }`}
+            >
+              <span className="status-dot" />
+              {engineOnline === null
+                ? "CHECKING ENGINE..."
+                : engineOnline
+                  ? "ENGINE ONLINE · ZERO AI API"
+                  : "ENGINE OFFLINE"}
+            </div>
           </div>
         </div>
       </header>
@@ -136,6 +149,7 @@ export default function HomePage() {
             filename={activeFile.filename}
             formatLabel={activeFile.formatLabel}
             apiKey={apiKey}
+            showApiTab={devMode}
             onReset={() => {
               setReport(null);
               setActiveFile(null);
@@ -276,18 +290,22 @@ export default function HomePage() {
                 </div>
 
                 <div className="intake-foot font-mono">
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <KeyRound size={13} color="var(--amber)" />
-                    <span>x-api-key:</span>
-                    <input
-                      type="text"
-                      className="input-field font-mono"
-                      value={apiKey}
-                      onChange={(e) => setApiKey(e.target.value)}
-                      style={{ width: 195, padding: "4px 8px", fontSize: 11 }}
-                      aria-label="API Key"
-                    />
-                  </div>
+                  {devMode ? (
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <KeyRound size={13} color="var(--amber)" />
+                      <span>x-api-key:</span>
+                      <input
+                        type="password"
+                        className="input-field font-mono"
+                        value={apiKey}
+                        onChange={(e) => setApiKey(e.target.value)}
+                        style={{ width: 195, padding: "4px 8px", fontSize: 11 }}
+                        aria-label="API Key"
+                      />
+                    </div>
+                  ) : (
+                    <span>Sandbox mode active · Toggle DEV MODE to inspect API key & cURL</span>
+                  )}
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <ShieldCheck size={14} color="var(--green)" />
                     <span>Stateless · No PII persisted · Zero Claude/LLM API</span>
