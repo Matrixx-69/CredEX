@@ -1,0 +1,74 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1857 >>
+stream
+BT
+/F1 13 Tf
+40 760 Td
+(STATE BANK OF INDIA - STATEMENT \(GIG WORKER\)) Tj
+/F1 9.5 Tf
+0 -22 Td
+(Account: XXXX9102 | Branch: Koramangala | Sep-Nov 2026) Tj
+0 -15 Td
+(Date         Particulars                               Debit      Credit     Balance) Tj
+0 -15 Td
+(03-09-2026   NEFT/CR/SWIGGY PARTNER PAYOUT               0.00    9,400.00   10,200.00) Tj
+0 -15 Td
+(05-09-2026   UPI/DR/LAZYPAY BNPL EMI                 2,400.00        0.00    7,800.00) Tj
+0 -15 Td
+(09-09-2026   UPI/DR/AIRTEL POSTPAID BILL               599.00        0.00    7,201.00) Tj
+0 -15 Td
+(14-09-2026   IMPS/CR/RAPIDO CAPTAIN PAYOUT             0.00    6,800.00   14,001.00) Tj
+0 -15 Td
+(19-09-2026   UPI/DR/MYNTRA SHOPPING                  3,800.00        0.00   10,201.00) Tj
+0 -15 Td
+(24-09-2026   UPI/DR/ZOMATO FOOD ORDER                1,450.00        0.00    8,751.00) Tj
+0 -15 Td
+(28-09-2026   ATM/CASH WITHDRAWAL                     4,500.00        0.00    4,251.00) Tj
+0 -15 Td
+(04-10-2026   NEFT/CR/SWIGGY PARTNER PAYOUT             0.00    8,900.00   13,151.00) Tj
+0 -15 Td
+(06-10-2026   UPI/DR/LAZYPAY BNPL EMI                 2,400.00        0.00   10,751.00) Tj
+0 -15 Td
+(11-10-2026   UPI/DR/SIMPL LATE FEE PENALTY             150.00        0.00   10,601.00) Tj
+0 -15 Td
+(16-10-2026   IMPS/CR/ZOMATO PARTNER PAYOUT             0.00    7,200.00   17,801.00) Tj
+0 -15 Td
+(22-10-2026   UPI/DR/PG HOSTEL RENT                   5,500.00        0.00   12,301.00) Tj
+0 -15 Td
+(29-10-2026   UPI/DR/BLINKIT GROCERY                  1,900.00        0.00   10,401.00) Tj
+0 -15 Td
+(05-11-2026   NEFT/CR/SWIGGY PARTNER PAYOUT             0.00    9,600.00   20,001.00) Tj
+0 -15 Td
+(07-11-2026   UPI/DR/LAZYPAY BNPL EMI                 2,400.00        0.00   17,601.00) Tj
+0 -15 Td
+(15-11-2026   UPI/DR/PG HOSTEL RENT                   5,500.00        0.00   12,101.00) Tj
+0 -15 Td
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000002150 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2218
+%%EOF
