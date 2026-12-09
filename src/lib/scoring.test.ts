@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parseBankEmails, SIMULATED_BANK_EMAILS } from "./email-parser";
 import { parseAaJsonStatement, parseCsvStatement, parsePdfLines } from "./parsers";
 import { SAMPLE_PROFILES } from "./samples";
 import { scoreNtcStatement } from "./scoring";
@@ -51,5 +52,17 @@ describe("CREDEX NTC Scoring Engine", () => {
     expect(txns[1].amount).toBe(5500);
     expect(txns[2].type).toBe("DR");
     expect(txns[2].amount).toBe(299);
+  });
+
+  it("parses simulated bank alert emails and computes behavioral patterns (including late-night impulse)", () => {
+    const { transactions, emails_parsed } = parseBankEmails(SIMULATED_BANK_EMAILS);
+    expect(emails_parsed).toBe(12);
+    expect(transactions.length).toBe(12);
+
+    const report = scoreNtcStatement(transactions);
+    expect(report.behavioral.payday_burn_rate_pct).toBeGreaterThanOrEqual(0);
+    expect(report.behavioral.late_night_txns).toBe(2); // 23:45 Zomato + 00:35 Amazon
+    expect(report.behavioral.recurring_merchants.length).toBeGreaterThanOrEqual(2);
+    expect(report.behavioral.forecast_30d.projected_inflow).toBeGreaterThan(0);
   });
 });

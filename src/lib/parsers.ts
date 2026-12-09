@@ -78,6 +78,7 @@ export function normalizeTransactions(
       const { category, flags } = categorizeTransaction(r.description, type);
       return {
         date: normalizeDate(r.date),
+        ...(r.timestamp ? { timestamp: r.timestamp } : {}),
         description: r.description.trim(),
         type,
         amount: Math.round(r.amount * 100) / 100,
@@ -214,6 +215,7 @@ export function parseAaJsonStatement(payload: unknown): NormalizedTransaction[] 
 
     return {
       date: String(t.transactionTimestamp || t.valueDate || t.date || ""),
+      timestamp: t.transactionTimestamp ? String(t.transactionTimestamp) : undefined,
       description: String(t.narration || t.description || "UPI Transaction"),
       type,
       amount,

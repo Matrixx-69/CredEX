@@ -18,6 +18,7 @@ export type TransactionCategory =
 
 export interface RawTransactionInput {
   date: string;
+  timestamp?: string;
   description: string;
   type?: TransactionType;
   amount: number;
@@ -26,6 +27,7 @@ export interface RawTransactionInput {
 
 export interface NormalizedTransaction {
   date: string;
+  timestamp?: string;
   description: string;
   type: TransactionType;
   amount: number;
@@ -94,6 +96,33 @@ export interface StatementMetrics {
   balance_trend: "improving" | "stable" | "declining";
 }
 
+export interface BehavioralAnomaly {
+  date: string;
+  description: string;
+  amount: number;
+  reason: string;
+  severity: "WARNING" | "CRITICAL";
+}
+
+export interface BehavioralProfile {
+  archetype: string;
+  payday_burn_rate_pct: number;
+  payday_burn_status: "DISCIPLINED" | "MODERATE" | "HIGH_BURN";
+  weekend_spend_pct: number;
+  late_night_txns: number | null;
+  late_night_spend: number | null;
+  subscription_creep_pct: number;
+  recurring_merchants: string[];
+  anomalies: BehavioralAnomaly[];
+  forecast_30d: {
+    projected_inflow: number;
+    projected_outflow: number;
+    projected_surplus: number;
+    confidence: "HIGH" | "MEDIUM" | "LOW";
+  };
+  behavioral_notes: string[];
+}
+
 export interface UnderwriteResponse {
   schema_version: "1.0";
   mode: "NTC_THIN_FILE";
@@ -110,8 +139,9 @@ export interface UnderwriteResponse {
   adjustments: ScoreAdjustment[];
   signals: RiskSignal[];
   metrics: StatementMetrics;
+  behavioral: BehavioralProfile;
   category_breakdown: CategoryBreakdownItem[];
   transactions?: NormalizedTransaction[];
 }
 
-export type InputFormat = "csv" | "aa_json" | "pdf" | "json";
+export type InputFormat = "csv" | "aa_json" | "pdf" | "json" | "email";

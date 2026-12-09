@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowLeft, Check, Copy, Search } from "lucide-react";
+import { ArrowLeft, Bot, Check, Copy, Search, Send } from "lucide-react";
 import { ScoreGauge } from "./ScoreGauge";
 import type { SignalStatus, UnderwriteResponse } from "@/lib/types";
 
-type TabId = "score" | "signals" | "breakdown" | "transactions" | "api";
+type TabId = "score" | "behavior" | "signals" | "breakdown" | "transactions" | "api";
 
 interface DashboardProps {
   report: UnderwriteResponse;
@@ -47,6 +47,45 @@ export function Dashboard({
   const [typeFilter, setTypeFilter] = useState<"ALL" | "CR" | "DR">("ALL");
   const [copiedJson, setCopiedJson] = useState(false);
   const [copiedCurl, setCopiedCurl] = useState(false);
+  const [copilotQuestion, setCopilotQuestion] = useState("");
+  const [copilotLoading, setCopilotLoading] = useState(false);
+  const [copilotReply, setCopilotReply] = useState<{
+    answer: string;
+    provider: string;
+  } | null>(null);
+
+  async function askCopilot(q: string) {
+    const trimmed = q.trim();
+    if (!trimmed) return;
+    setCopilotQuestion(trimmed);
+    setCopilotLoading(true);
+    try {
+      const res = await fetch("/api/v1/copilot", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey.trim(),
+        },
+        body: JSON.stringify({ question: trimmed, report }),
+      });
+      const data = (await res.json()) as {
+        answer?: string;
+        provider?: string;
+        error?: string;
+      };
+      setCopilotReply({
+        answer: data.answer || data.error || "No response.",
+        provider: data.provider || "local_deterministic",
+      });
+    } catch {
+      setCopilotReply({
+        answer: "Copilot request failed.",
+        provider: "error",
+      });
+    } finally {
+      setCopilotLoading(false);
+    }
+  }
 
   const txns = report.transactions || [];
   const filteredTxns = useMemo(() => {
@@ -150,6 +189,7 @@ export function Dashboard({
         {(
           [
             ["score", "Score"],
+            ["behavior", "Behavior & AI"],
             ["signals", `Signals (${report.signals.length})`],
             ["breakdown", "Breakdown"],
             ["transactions", `Transactions (${txns.length})`],
@@ -280,7 +320,345 @@ export function Dashboard({
         </div>
       )}
 
-      {/* TAB 2: 8 SIGNALS */}
+      {/* TAB 2: BEHAVIOR & AI */}
+      {activeTab === "behavior" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div className="grid-2">
+            {/* Behavioral Pattern Detector */}
+            <div className="panel" style={{ padding: 20 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 14,
+                }}
+              >
+                <span className="panel-title font-mono">
+                  Behavioral Pattern Detector
+                </span>
+                <span className="badge amber font-mono">
+                  {report.behavioral.archetype}
+                </span>
+              </div>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                <div>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      fontSize: 12,
+                      marginBottom: 5,
+                    }}
+                  >
+                    <span style={{ fontWeight: 600 }}>
+                      Payday Burn Rate (72h post-inflow)
+                    </span>
+                    <span
+                      className="font-mono"
+                      style={{
+                        color:
+                          report.behavioral.payday_burn_status === "HIGH_BURN"
+                            ? "var(--red)"
+                            : report.behavioral.payday_burn_status === "MODERATE"
+                              ? "var(--amber)"
+                              : "var(--green)",
+                      }}
+                    >
+                      {report.behavioral.payday_burn_rate_pct}% (
+                      {report.behavioral.payday_burn_status.replace("_", " ")})
+                    </span>
+                  </div>
+                  <div className="progress-track">
+                    <div
+                      className="progress-fill"
+                      style={{
+                        width: `${report.behavioral.payday_burn_rate_pct}%`,
+                        background:
+                          report.behavioral.payday_burn_status === "HIGH_BURN"
+                            ? "var(--red)"
+                            : report.behavioral.payday_burn_status === "MODERATE"
+                              ? "var(--amber)"
+                              : "var(--green)",
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid-2" style={{ gap: 10 }}>
+                  <div
+                    style={{
+                      padding: 10,
+                      borderRadius: 6,
+                      background: "var(--bg3)",
+                      border: "1px solid var(--border)",
+                    }}
+                  >
+                    <div style={{ fontSize: 11, color: "var(--ink3)" }}>
+                      Weekend Cash-Drain
+                    </div>
+                    <div className="font-mono" style={{ fontSize: 18, fontWeight: 700 }}>
+                      {report.behavioral.weekend_spend_pct}%
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      padding: 10,
+                      borderRadius: 6,
+                      background: "var(--bg3)",
+                      border: "1px solid var(--border)",
+                    }}
+                  >
+                    <div style={{ fontSize: 11, color: "var(--ink3)" }}>
+                      Late-Night Impulse (11p–4a)
+                    </div>
+                    <div className="font-mono" style={{ fontSize: 15, fontWeight: 700 }}>
+                      {report.behavioral.late_night_txns !== null
+                        ? `${report.behavioral.late_night_txns} txns (${formatInr(report.behavioral.late_night_spend || 0)})`
+                        : "N/A (No timestamps)"}
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    padding: 12,
+                    borderRadius: 6,
+                    background: "var(--bg3)",
+                    border: "1px solid var(--border)",
+                    fontSize: 12,
+                  }}
+                >
+                  <div className="font-mono" style={{ fontSize: 10, color: "var(--ink3)", marginBottom: 4 }}>
+                    SUBSCRIPTION &amp; COMMITMENT CREEP ({report.behavioral.subscription_creep_pct}% OF INFLOW)
+                  </div>
+                  <div style={{ color: "var(--ink2)" }}>
+                    {report.behavioral.recurring_merchants.length > 0
+                      ? report.behavioral.recurring_merchants.join(" · ")
+                      : "No repeated monthly subscriptions/EMIs detected."}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 30-Day Cashflow Forecast & Anomalies */}
+            <div className="panel" style={{ padding: 20 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 14,
+                }}
+              >
+                <span className="panel-title font-mono">
+                  30-Day Cashflow Forecast &amp; Anomalies
+                </span>
+                <span className="badge font-mono">
+                  {report.behavioral.forecast_30d.confidence} CONFIDENCE
+                </span>
+              </div>
+
+              <div className="grid-3" style={{ gap: 10, marginBottom: 14 }}>
+                <div
+                  style={{
+                    padding: 10,
+                    borderRadius: 6,
+                    background: "var(--bg3)",
+                    border: "1px solid var(--border)",
+                  }}
+                >
+                  <div style={{ fontSize: 10, color: "var(--ink3)" }}>
+                    PROJ. INFLOW
+                  </div>
+                  <div className="font-mono" style={{ fontSize: 15, fontWeight: 700, color: "var(--green)" }}>
+                    {formatInr(report.behavioral.forecast_30d.projected_inflow)}
+                  </div>
+                </div>
+                <div
+                  style={{
+                    padding: 10,
+                    borderRadius: 6,
+                    background: "var(--bg3)",
+                    border: "1px solid var(--border)",
+                  }}
+                >
+                  <div style={{ fontSize: 10, color: "var(--ink3)" }}>
+                    PROJ. OUTFLOW
+                  </div>
+                  <div className="font-mono" style={{ fontSize: 15, fontWeight: 700 }}>
+                    {formatInr(report.behavioral.forecast_30d.projected_outflow)}
+                  </div>
+                </div>
+                <div
+                  style={{
+                    padding: 10,
+                    borderRadius: 6,
+                    background: "var(--bg3)",
+                    border: "1px solid var(--border)",
+                  }}
+                >
+                  <div style={{ fontSize: 10, color: "var(--ink3)" }}>
+                    NET SURPLUS
+                  </div>
+                  <div
+                    className="font-mono"
+                    style={{
+                      fontSize: 15,
+                      fontWeight: 700,
+                      color:
+                        report.behavioral.forecast_30d.projected_surplus >= 0
+                          ? "var(--green)"
+                          : "var(--red)",
+                    }}
+                  >
+                    {formatInr(report.behavioral.forecast_30d.projected_surplus)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="font-mono" style={{ fontSize: 10, color: "var(--ink3)", marginBottom: 8 }}>
+                STATISTICAL ANOMALIES ({report.behavioral.anomalies.length})
+              </div>
+              {report.behavioral.anomalies.length === 0 ? (
+                <div
+                  style={{
+                    padding: 12,
+                    borderRadius: 6,
+                    background: "var(--green-dim)",
+                    border: "1px solid rgba(0,201,122,0.3)",
+                    color: "var(--green)",
+                    fontSize: 12,
+                  }}
+                >
+                  No outlier spends, bounces, or high-risk anomalies detected.
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {report.behavioral.anomalies.map((a, idx) => (
+                    <div
+                      key={`${a.date}-${idx}`}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        gap: 10,
+                        padding: "8px 10px",
+                        borderRadius: 5,
+                        background: "var(--bg3)",
+                        border: "1px solid var(--border)",
+                        fontSize: 12,
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontWeight: 600 }}>{a.description}</div>
+                        <div style={{ fontSize: 11, color: "var(--ink3)" }}>
+                          {a.date} · {a.reason}
+                        </div>
+                      </div>
+                      <span
+                        className={`badge font-mono ${
+                          a.severity === "CRITICAL" ? "red" : "amber"
+                        }`}
+                        style={{ alignSelf: "center" }}
+                      >
+                        {formatInr(a.amount)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Hybrid AI Underwriting Copilot */}
+          <div className="panel" style={{ padding: 20 }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 8,
+                marginBottom: 12,
+              }}
+            >
+              <span
+                className="panel-title font-mono"
+                style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+              >
+                <Bot size={14} /> Hybrid AI Underwriting Copilot
+              </span>
+              <span className="badge font-mono">
+                {copilotReply
+                  ? `PROVIDER: ${copilotReply.provider.toUpperCase()}`
+                  : "GEMINI / GROQ / LOCAL FALLBACK"}
+              </span>
+            </div>
+
+            <div className="badge-row" style={{ marginBottom: 12 }}>
+              {[
+                "Why this EMI limit?",
+                "Any behavioral red flags?",
+                "30-day cashflow outlook?",
+              ].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  className="tab-btn font-mono"
+                  style={{ padding: "5px 10px", fontSize: 11 }}
+                  onClick={() => void askCopilot(preset)}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void askCopilot(copilotQuestion);
+              }}
+              style={{ display: "flex", gap: 8, flexWrap: "wrap" }}
+            >
+              <input
+                type="text"
+                className="input-field"
+                placeholder="Ask an underwriting question (e.g., Is this applicant safe for a ₹2,000/mo EMI?)"
+                value={copilotQuestion}
+                onChange={(e) => setCopilotQuestion(e.target.value)}
+                style={{ flex: 1, minWidth: 240 }}
+              />
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={copilotLoading}
+              >
+                <Send size={13} />
+                {copilotLoading ? "Thinking..." : "Ask Copilot"}
+              </button>
+            </form>
+
+            {copilotReply && (
+              <div
+                style={{
+                  marginTop: 12,
+                  padding: 12,
+                  borderRadius: 6,
+                  background: "var(--bg3)",
+                  border: "1px solid var(--border-strong)",
+                  fontSize: 13,
+                  color: "var(--ink)",
+                }}
+              >
+                {copilotReply.answer}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: 8 SIGNALS */}
       {activeTab === "signals" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div className="grid-2">

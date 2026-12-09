@@ -1,3 +1,4 @@
+import { analyzeBehavioralPatterns } from "./behavior";
 import type {
   CategoryBreakdownItem,
   ComponentScore,
@@ -432,6 +433,8 @@ export function scoreNtcStatement(
     balance_trend: balanceTrend,
   };
 
+  const behavioral = analyzeBehavioralPatterns(transactions, metrics);
+
   return {
     schema_version: "1.0",
     mode: "NTC_THIN_FILE",
@@ -448,6 +451,7 @@ export function scoreNtcStatement(
     adjustments,
     signals,
     metrics,
+    behavioral,
     category_breakdown: categoryBreakdown,
     ...(options.includeTransactions ? { transactions } : {}),
   };
